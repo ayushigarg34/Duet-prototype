@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Duet: record a conversation, get paid</title>
+<meta name="claude:search" content="Clickable prototype of Duet, a website where two people who know each other record a natural conversation in their own language for AI speech training. Steps: choose language, invite a partner, give consent, record on separate tracks, see automatic quality checks. Resembles a crowdsourcing or paid-survey app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--ink:#141b3a;--muted:#59618a;--line:#d5daee;--accent:#0e8a7b;--accent-ink:#fff;--rec:#c47f00;--ok:#0e8a7b;--bad:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1430;--card:#18204a;--ink:#eef0fb;--muted:#a3abd6;--line:#2c3668;--accent:#3cc5b2;--accent-ink:#0f1430;--rec:#f0b23a;--ok:#3cc5b2;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1430;--card:#18204a;--ink:#eef0fb;--muted:#a3abd6;--line:#2c3668;--accent:#3cc5b2;--accent-ink:#0f1430;--rec:#f0b23a;--ok:#3cc5b2;--bad:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:24px 18px 56px}
+h1,h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.15;margin:0}
+h1{font-size:2rem;font-weight:700}
+h2{font-size:1.4rem;margin-bottom:6px}
+.sub{color:var(--muted);margin:8px 0 18px;max-width:52ch}
+.note{font-size:.85rem;color:var(--muted);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:0 0 20px}
+.steps{display:flex;gap:6px;margin:0 0 18px;padding:0;list-style:none}
+.steps li{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.steps li.done{background:var(--accent)}
+.steps li.now{background:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:12px 20px;font:inherit;font-weight:600;cursor:pointer}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:10px;justify-content:space-between;margin-top:20px;flex-wrap:wrap}
+.link{display:flex;gap:8px;align-items:center;background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-family:ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+label.chk{display:flex;gap:10px;align-items:flex-start;margin:12px 0}
+label.chk input{margin-top:5px;width:18px;height:18px;accent-color:var(--accent)}
+.topic{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:1.25rem;font-weight:500;margin:6px 0 16px}
+.track{display:flex;align-items:center;gap:10px;margin:8px 0}
+.track b{width:64px;font-size:.85rem;color:var(--muted);font-weight:600}
+.wave{flex:1;display:flex;align-items:center;gap:2px;height:44px;background:var(--bg);border-radius:8px;padding:0 6px;overflow:hidden}
+.wave i{display:block;flex:1;min-width:2px;max-width:5px;border-radius:2px;background:var(--line);height:4px}
+.wave.live i{background:var(--rec)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:14px 0 4px}
+.bar div{height:100%;width:0;background:var(--accent)}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+td{padding:9px 4px;border-bottom:1px solid var(--line);font-size:.95rem;vertical-align:top}
+td:last-child{text-align:right;white-space:nowrap}
+.ok{color:var(--ok);font-weight:600}
+.tick{font-size:.9rem;color:var(--muted)}
+textarea{width:100%;min-height:90px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}
+textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Duet</h1>
+<p class="sub">Record a relaxed conversation in your own language, or check transcripts as a verified annotator. Approved work is paid.</p>
+<p class="note">Prototype. Nothing is recorded or uploaded here: the recording step is simulated to show the flow.</p>
+<div class="chips" id="role"></div>
+<ol class="steps" id="steps" aria-label="Progress"></ol>
+<section class="card" id="view" aria-live="polite"></section>
+</main>
+<script>
+var LANGS=["Maithili","Dogri","Bodo","Santali","Konkani","Sindhi","Kashmiri","Swahili","Maltese","Nynorsk"];
+var TOPICS=["Plan a family trip together. One of you has a tight budget.","Talk about a dish your family makes and who taught you.","Explain to a friend how you’d fix a problem with your phone plan.","Describe the best meal you’ve had in the last month.","Talk about a festival or holiday you look forward to and how your family marks it.","Describe a trip you make often and what you notice along the way.","Tell each other about a hobby you picked up recently.","Talk about a place you’d both like to visit and why."];
+var S={role:"speak",step:0,lang:null,adult:false,c1:false,c2:false,rec:false,min:0,t:null,topic:0,mode:"know",rc:false,matched:false,finding:false,typed:"",sent:false,vs:false};
+var NAMES=["Language","Partner","Consent","Record","Checks"];
+var ANAMES=["Language","Prove it","Paid trial","Status"];
+function $(id){return document.getElementById(id)}
+function waves(live){var h="";for(var i=0;i<48;i++){var v=live?4+Math.round(Math.random()*34):4;h+='<i style="height:'+v+'px"></i>'}return h}
+function steps(){$("steps").innerHTML=(S.role==="annot"?ANAMES:NAMES).map(function(n,i){return '<li class="'+(i<S.step?"done":i===S.step?"now":"")+'" title="'+n+'"></li>'}).join("")}
+function nav(back,next,label,ok){return '<div class="row"><button class="btn ghost" '+(back?'onclick="go('+(S.step-1)+')"':"disabled")+'>Back</button><button class="btn" id="next" '+(ok?"":"disabled")+' onclick="go('+(S.step+1)+')">'+label+'</button></div>'}
+function go(n){clearInterval(S.t);S.rec=false;S.step=n;render()}
+function pick(l){S.lang=l;render()}
+function tog(k){S[k]=!S[k];render()}
+function render(){
+steps();roles();var v=$("view"),h="";if(S.role==="annot"){annot(v);return}
+if(S.step===0){
+h='<h2>Which language will you speak?</h2><p class="sub">Pick the one you and your partner use at home or with friends. Dialect and region come next.</p><div class="chips">'+LANGS.map(function(l){return '<button class="chip" aria-pressed="'+(S.lang===l)+'" onclick="pick(\''+l+'\')">'+l+'</button>'}).join("")+'</div>'+nav(false,true,"Continue",!!S.lang);
+}else if(S.step===1){
+h='<h2>Who will you talk to?</h2>'+modes()+(S.mode==="random"?matchBox():'<p class="sub">A friend, relative or colleague gives you a natural conversation. Strangers tend to sound stiff.</p><div class="link">duet.example/join/7K2P-'+S.lang.slice(0,3).toUpperCase()+'</div>')+'<label class="chk"><input type="checkbox" '+(S.adult?"checked":"")+' onchange="tog(\'adult\')"><span>We are both 18 or older.</span></label><p class="tick">Each of you records on your own phone, so each voice is saved on its own track.</p>'+nav(true,true,"Continue",S.adult&&(S.mode!=="random"||S.matched));
+}else if(S.step===2){
+h='<h2>Consent</h2><p class="sub">Shown in '+S.lang+' in the real product, read aloud on request.</p><label class="chk"><input type="checkbox" '+(S.c1?"checked":"")+' onchange="tog(\'c1\')"><span>My voice may be used to train AI systems, including commercial ones.</span></label><label class="chk"><input type="checkbox" '+(S.c2?"checked":"")+' onchange="tog(\'c2\')"><span>I will use made-up names and numbers. I can withdraw my recordings later from my account.</span></label>'+aboutYou()+nav(true,true,"Continue",S.c1&&S.c2);
+}else if(S.step===3){
+var pct=Math.min(100,Math.round(S.min/30*100));
+h='<h2>Talk for 10 to 30 minutes</h2>'+setup()+'<p class="tick">Just talk. Don’t read from a script.</p><div class="topic">“'+TOPICS[S.topic]+'”</div><div class="track"><b>You</b><div class="wave '+(S.rec?"live":"")+'" id="w1">'+waves(S.rec)+'</div></div><div class="track"><b>Partner</b><div class="wave '+(S.rec?"live":"")+'" id="w2">'+waves(S.rec)+'</div></div><div class="bar"><div id="pg" style="width:'+pct+'%"></div></div><div class="meta"><span id="mn">'+S.min+' of 30 min, 10 minimum</span><span>Noise is kept as is</span></div><div class="row"><button class="btn ghost" onclick="S.topic=(S.topic+1)%TOPICS.length;render()">New topic</button><button class="btn" onclick="toggleRec()">'+(S.rec?"Pause":S.min>0?"Resume":"Start recording")+'</button></div><div class="row"><button class="btn ghost" onclick="go(2)">Back</button><button class="btn" onclick="go(4)" '+(S.min>=10?"":"disabled")+'>Finish and check</button></div>';
+}else{
+h='<h2>Automatic checks passed</h2><p class="sub">A person then reviews a sample before payment is released.</p><table><tr><td>Background noise</td><td class="ok">Vehicle, kept as is</td></tr><tr><td>Clipping</td><td class="ok">0.02%, below 0.1%</td></tr><tr><td>Bleed between tracks</td><td class="ok">None detected</td></tr><tr><td>Talk share</td><td class="ok">54% / 46%, under 75%</td></tr><tr><td>Overlaps and “mm-hm”</td><td class="ok">41 found, kept</td></tr><tr><td>Reads like scripted speech</td><td class="ok">No</td></tr><tr><td>Synthetic voice</td><td class="ok">No</td></tr></table><p class="tick">Status: in review. Approved minutes are paid to both of you.</p><div class="row"><button class="btn ghost" onclick="S.min=0;S.topic=0;go(3)">Record another</button><button class="btn" onclick="reset();render()">Start over</button></div>';
+}
+v.innerHTML=h}
+function reset(){if(S)clearInterval(S.t);S={role:"speak",step:0,lang:null,adult:false,c1:false,c2:false,rec:false,min:0,t:null,topic:0,mode:"know",rc:false,matched:false,finding:false,typed:"",sent:false,vs:false}}
+function setRole(r){reset();S.role=r;render()}
+function chipset(k,opts){return '<div class="chips" style="margin:4px 0">'+opts.map(function(o){return '<button class="chip" aria-pressed="'+(S[k]===o)+'" onclick="S.'+k+'=\''+o+'\';render()">'+o+'</button>'}).join("")+'</div>'}
+function setup(){return '<p class="tick" style="margin-top:12px">How are you talking?</p>'+chipset("dev",["On this site","On a phone call"])+'<p class="tick">Where are you? Background noise is welcome, we keep it.</p>'+chipset("env",["Home","In a vehicle","Café or restaurant","Street","Office"])}
+function sel(k,label,opts){return '<label class="tick" style="display:block;margin-top:10px">'+label+'<select onchange="S.'+k+'=this.value" style="display:block;width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit"><option value="">Choose</option>'+opts.map(function(o){return '<option'+(S[k]===o?" selected":"")+'>'+o+'</option>'}).join("")+'</select></label>'}
+function aboutYou(){return '<p class="sub" style="margin-top:18px">About you. This is stored apart from your voice and helps us cover every kind of speaker. You can record up to 5 hours in total, so no one voice dominates.</p>'+sel("age","Age group",["18–24","25–34","35–44","45–59","60+"])+sel("gen","Gender",["Woman","Man","Non-binary","Prefer not to say"])+'<label class="tick" style="display:block;margin-top:10px">Town or region you grew up in<input type="text" value="'+(S.reg||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" oninput="S.reg=this.value" style="display:block;width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit"></label>'}
+function roles(){$("role").innerHTML=[["speak","Record a conversation"],["annot","Work as an annotator"]].map(function(r){return '<button class="chip" aria-pressed="'+(S.role===r[0])+'" onclick="setRole(\''+r[0]+'\')">'+r[1]+'</button>'}).join("")}
+function modes(){return '<div class="chips"><button class="chip" aria-pressed="'+(S.mode==="know")+'" onclick="S.mode=\'know\';S.matched=false;render()">Someone I know</button><button class="chip" aria-pressed="'+(S.mode==="random")+'" onclick="S.mode=\'random\';render()">Match me with a stranger</button></div>'}
+function matchBox(){var h='<p class="sub">We pair you with another '+S.lang+' speaker who also chose this option. You each see only a made-up handle: no name, number or photo.</p><label class="chk"><input type="checkbox" '+(S.rc?"checked":"")+' onchange="tog(\'rc\')"><span>I agree to talk with someone I don’t know. Either of us can leave at any time, and nothing is shared unless we both confirm.</span></label>';if(S.matched)h+='<p class="ok">Matched with ocean-lamp-4821. They confirmed too.</p>';else h+='<button class="btn" '+(S.rc&&!S.finding?"":"disabled")+' onclick="findMatch()">'+(S.finding?"Looking for a partner…":"Find a partner")+'</button>';return h+'<p class="tick">You can report or block your partner after any session.</p>'}
+function findMatch(){S.finding=true;render();setTimeout(function(){S.finding=false;S.matched=true;render()},1400)}
+function annot(v){var h="";
+if(S.step===0){h='<h2>Which language can you annotate?</h2><p class="sub">Annotators listen to conversations and correct transcripts. Pay is per approved audio hour.</p><div class="chips">'+LANGS.map(function(l){return '<button class="chip" aria-pressed="'+(S.lang===l)+'" onclick="pick(\''+l+'\')">'+l+'</button>'}).join("")+'</div>'+nav(false,true,"Continue",!!S.lang)}
+else if(S.step===1){h='<h2>Show us you speak '+S.lang+'</h2><p class="sub">Nobody on our team can judge this by ear, so we check three ways. You need all three.</p><p><b>Voice sample.</b> Speak for 60 seconds about your day. A verified reviewer and a language-ID model listen.</p><button class="btn ghost" onclick="S.vs=true;render()">'+(S.vs?"Sample recorded (demo)":"Record sample (demo)")+'</button><p><b>Listen and type.</b> Five short clips with local words, numbers and mixed-language speech, typed in the native script. Pasting is blocked and typing time is logged.</p><textarea aria-label="Type what you hear" placeholder="Type what you hear in clip 1 (demo, no audio here)" oninput="S.typed=this.value;$(\'tsub\').disabled=this.value.length<10">'+S.typed.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</textarea><button class="btn ghost" id="tsub" '+(S.typed.length<10?"disabled":"")+' onclick="S.sent=true;render()">'+(S.sent?"Test submitted":"Submit test")+'</button><p><b>Marking.</b> Your text is compared with transcripts written by verified linguists. Pass line: 15% character errors or fewer. The clips are chosen because automatic transcription gets them wrong.</p><p class="tick">Demo only: nothing is scored in this prototype.</p>'+nav(true,true,"Continue",S.vs&&S.sent)}
+else if(S.step===2){h='<h2>Paid trial</h2><p class="sub">Your first 20 tasks are paid, but held until they’re checked.</p><p class="tick">Each task: type exactly what’s said, with fillers and mixed languages. Mark overlaps, interruptions and short agreeing sounds like “haan haan”. Mask private details. Mark stressed words.</p><table><tr><td>Hidden answer keys</td><td>3 of every 20</td></tr><tr><td>Second annotator on the same clip</td><td>every task</td></tr><tr><td>Pass line</td><td>90% on answer keys</td></tr></table><p class="tick">Answer keys come from linguists at partner universities and language academies, so the check works without anyone on our team knowing the language.</p>'+nav(true,true,"Continue",true)}
+else{h='<h2>Application received</h2><p class="sub">A native-speaking reviewer is checking your sample. You’ll hear back in about three days.</p><table><tr><td>Trial</td><td>every task checked</td></tr><tr><td>Verified</td><td>1 in 10 checked</td></tr><tr><td>Reviewer</td><td>checks others, higher pay</td></tr></table><p class="tick">Accuracy is re-tested at random. Dropping below the pass line pauses payment until you retake the test.</p><div class="row"><button class="btn ghost" onclick="go(2)">Back</button><button class="btn" onclick="reset();render()">Start over</button></div>'}
+v.innerHTML=h}
+function toggleRec(){
+if(S.rec){clearInterval(S.t);S.rec=false;render();return}
+S.rec=true;render();
+S.t=setInterval(function(){
+["w1","w2"].forEach(function(id){var e=$(id);if(e)e.innerHTML=waves(true)});
+S.sub=(S.sub||0)+1;if(S.sub%3===0&&S.min<30){S.min++;$("pg").style.width=Math.round(S.min/30*100)+"%";$("mn").textContent=S.min+" of 30 min, 10 minimum"}
+if(S.min>=30){clearInterval(S.t);S.rec=false;render()}
+},250)}
+render();
+</script>
+</body>
+</html>
